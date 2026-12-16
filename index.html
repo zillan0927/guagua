@@ -16,9 +16,12 @@
     --text-right: 6.5cqw;       /* 台词右边距 */
     --text-size: 2.5cqw;        /* 台词字号 */
     --text-color: #4a2332;      /* 台词颜色 */
+    --gift-right: 8cqw;         /* 礼物图离右边距离 */
+    --gift-height: 50cqh;       /* 礼物图高度（垂直居中显示） */
+    --gift-max-width: 34cqw;    /* 礼物图最大宽度 */
     --baobao-height: 80cqh;     /* 豹豹高度（开场，居中） */
     --baobao-talk-height: 37cqh;/* 豹豹高度（对话时，左下角） */
-    --baobao-talk-left: -5cqw; /* 豹豹离左边距离（对话时） */
+    --baobao-talk-left: 0.5cqw; /* 豹豹离左边距离（对话时） */
     --baobao-talk-bottom: 23cqh;/* 豹豹离底部距离（对话时） */
     --font: "ZCOOL KuaiLe","Yuanti SC","YouYuan","幼圆","HYYuanTiJ","PingFang SC","Microsoft YaHei",sans-serif;
   }
@@ -101,6 +104,18 @@
   #hint.show{opacity:1;animation:pulse 2s ease-in-out infinite;}
   @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
 
+  /* ===== 礼物图（第4~10句弹出）===== */
+  #gift{
+    position:absolute;right:var(--gift-right);top:50%;
+    height:var(--gift-height);width:auto;max-width:var(--gift-max-width);
+    object-fit:contain;z-index:1;pointer-events:none;
+    opacity:0;
+    transform:translateY(-50%) scale(.6) rotate(-6deg);
+    transition:opacity .35s ease, transform .6s cubic-bezier(.34,1.56,.64,1);
+    filter:drop-shadow(0 1.2cqh 1.6cqh rgba(0,0,0,.28));
+  }
+  #gift.show{opacity:1;transform:translateY(-50%) scale(1) rotate(0deg);}
+
   /* ===== 对话框 ===== */
   #dialog{
     position:absolute;left:0;right:0;bottom:0;
@@ -133,7 +148,6 @@
 
   /* ===== 进度 & 声音按钮 ===== */
   #progress{
-    display:none;
     position:absolute;left:3cqw;top:3cqh;
     font-size:1.8cqw;color:rgba(255,255,255,.85);
     text-shadow:0 1px 3px rgba(0,0,0,.5);
@@ -170,6 +184,7 @@
   <div id="baobaoWrap"><img id="baobao" src="baobao.png" alt="豹豹"></div>
   <div id="hint">点击豹豹进入对话</div>
 
+  <img id="gift" alt="">
   <div id="dialog"><img id="dlgImg" src="duihuakuang.png" alt=""></div>
   <div id="text"></div>
   <div id="arrow">▼</div>
@@ -198,9 +213,11 @@
   ];
   const SPEED = 16;          // 字/秒
   const BGM_VOLUME = 0.35;
+  const GIFT_FROM = 4, GIFT_TO = 10;   // 第4~10句配图：4.png ~ 10.png
 
   /* ============ 元素 ============ */
   const $ = id => document.getElementById(id);
+  const giftEl = document.getElementById('gift');
   const stage = $('stage'), baobaoWrap = $('baobaoWrap'), hint = $('hint'),
         dialog = $('dialog'), textEl = $('text'), arrow = $('arrow'),
         progress = $('progress'), muteBtn = $('mute'), loading = $('loading');
@@ -231,7 +248,6 @@
     muteBtn.textContent = muted ? '🔇' : '🔊';
   });
   /* ---- 点击音效（WebAudio 合成，无需素材）---- */
-  const SFX_GAIN = 4;   // 音效总音量倍数
   let ac = null;
   function tone(freq, start, dur, vol, wave, glideTo){
     const t = ac.currentTime + start;
@@ -240,7 +256,7 @@
     o.frequency.setValueAtTime(freq, t);
     if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur * 0.6);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol * SFX_GAIN, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.03);
@@ -297,8 +313,21 @@
     raf = requestAnimationFrame(tick);
   }
 
+  let giftTimer = 0;
+  function setGift(n){                       // n = 第几句(1开始)，0 = 隐藏
+    clearTimeout(giftTimer);
+    giftEl.classList.remove('show');
+    if (n < GIFT_FROM || n > GIFT_TO) return;
+    giftTimer = setTimeout(() => {           // 先淡出旧图，再换图弹出
+      giftEl.src = `${n}.png`;
+      giftEl.classList.add('show');
+    }, 200);
+  }
+  giftEl.onerror = () => giftEl.classList.remove('show');
+
   function showLine(i){
     idx = i;
+    setGift(i + 1);
     renderProgress();
     playVoice(i);           // 切换：停旧配音 → 播新配音
     startTyping();          // 同步更新台词
@@ -320,6 +349,7 @@
     cancelAnimationFrame(raf); typing = false;
     stopVoices();
     sfx('end');
+    setGift(0);
     stage.classList.remove('talking');
     progress.classList.remove('show');
     arrow.classList.remove('show');
@@ -386,6 +416,7 @@
     im.onload = im.onerror = () => res();
     im.src = src;
   });
+  for (let n = GIFT_FROM; n <= GIFT_TO; n++) { const im = new Image(); im.src = `${n}.png`; }
   Promise.all([loadImg('beijingtu.png'), loadImg('baobao.png'), loadImg('duihuakuang.png')])
     .then(() => {
       loading.classList.add('done');
