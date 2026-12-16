@@ -50,12 +50,14 @@
     }
   }
 
-  #bg{
+  #bg, #bg2{
     position:absolute;inset:0;width:100%;height:100%;
     object-fit:cover;object-position:center;
     transform:scale(1.03);
     animation:bgBreath 14s ease-in-out infinite alternate;
   }
+  #bg2{opacity:0;transition:none;}
+  #stage.gifting #bg2{opacity:1;}
   @keyframes bgBreath{from{transform:scale(1.03)}to{transform:scale(1.08)}}
 
   /* 柔和暗角，让画面更有氛围 */
@@ -105,16 +107,58 @@
   @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
 
   /* ===== 礼物图（第4~10句弹出）===== */
-  #gift{
+  #giftBox{
     position:absolute;right:var(--gift-right);top:50%;
-    height:var(--gift-height);width:auto;max-width:var(--gift-max-width);
-    object-fit:contain;z-index:1;pointer-events:none;
+    height:var(--gift-height);
+    display:flex;align-items:center;justify-content:center;
+    z-index:1;pointer-events:none;
     opacity:0;
     transform:translateY(-50%) scale(.6) rotate(-6deg);
     transition:opacity .35s ease, transform .6s cubic-bezier(.34,1.56,.64,1);
-    filter:drop-shadow(0 1.2cqh 1.6cqh rgba(0,0,0,.28));
   }
-  #gift.show{opacity:1;transform:translateY(-50%) scale(1) rotate(0deg);}
+  #giftBox.show{opacity:1;transform:translateY(-50%) scale(1) rotate(0deg);}
+  #gift{
+    position:relative;z-index:2;
+    height:100%;width:auto;max-width:var(--gift-max-width);object-fit:contain;
+    filter:drop-shadow(0 0 1.2cqw rgba(255,244,190,.9)) drop-shadow(0 1.2cqh 1.6cqh rgba(0,0,0,.25));
+  }
+  #giftGlow, #giftRays{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;}
+  #giftGlow{
+    width:calc(var(--gift-height)*1.8);height:calc(var(--gift-height)*1.8);
+    background:radial-gradient(circle, rgba(255,252,215,.9) 0%, rgba(255,226,150,.5) 32%, rgba(255,200,120,0) 68%);
+    transform:translate(-50%,-50%);
+    animation:glowPulse 2.6s ease-in-out infinite;
+  }
+  #giftRays{
+    width:calc(var(--gift-height)*2.1);height:calc(var(--gift-height)*2.1);
+    background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.55) 0deg 5deg, rgba(255,255,255,0) 5deg 18deg);
+    -webkit-mask-image:radial-gradient(circle, #000 12%, transparent 68%);
+            mask-image:radial-gradient(circle, #000 12%, transparent 68%);
+    transform:translate(-50%,-50%);
+    animation:raysSpin 22s linear infinite;
+  }
+  @keyframes glowPulse{
+    0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.94)}
+    50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+  }
+  @keyframes raysSpin{
+    from{transform:translate(-50%,-50%) rotate(0deg)}
+    to{transform:translate(-50%,-50%) rotate(360deg)}
+  }
+  #giftSparkles{position:absolute;inset:0;z-index:3;}
+  #giftSparkles i{
+    position:absolute;display:block;opacity:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0L61 39L100 50L61 61L50 100L39 61L0 50L39 39Z' fill='white'/%3E%3C/svg%3E") center/contain no-repeat;
+    filter:drop-shadow(0 0 .6cqw rgba(255,240,170,1));
+    animation:twinkle 2s ease-in-out infinite;
+  }
+  #giftSparkles i.gold{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0L61 39L100 50L61 61L50 100L39 61L0 50L39 39Z' fill='%23ffd866'/%3E%3C/svg%3E");
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:0;transform:scale(.2) rotate(0deg)}
+    50%{opacity:1;transform:scale(1) rotate(45deg)}
+  }
 
   /* ===== 对话框 ===== */
   #dialog{
@@ -178,13 +222,19 @@
 <body>
 <div id="stage">
   <img id="bg" src="beijingtu.png" alt="">
+  <img id="bg2" src="liwu_beijingtu.png" alt="">
   <div id="vignette"></div>
   <canvas id="snow"></canvas>
 
   <div id="baobaoWrap"><img id="baobao" src="baobao.png" alt="豹豹"></div>
   <div id="hint">点击豹豹进入对话</div>
 
-  <img id="gift" alt="">
+  <div id="giftBox">
+    <div id="giftGlow"></div>
+    <div id="giftRays"></div>
+    <img id="gift" alt="">
+    <div id="giftSparkles"></div>
+  </div>
   <div id="dialog"><img id="dlgImg" src="duihuakuang.png" alt=""></div>
   <div id="text"></div>
   <div id="arrow">▼</div>
@@ -212,12 +262,14 @@
     "圣诞节快乐呀，不止圣诞，以后都要开开心心的，我好爱你呀，不要低估了我对你的喜欢哦！"
   ];
   const SPEED = 16;          // 字/秒
-  const BGM_VOLUME = 0.35;
+  const BGM_VOLUME = 0.15;   // 背景音乐音量（0~1）
   const GIFT_FROM = 4, GIFT_TO = 10;   // 第4~10句配图：4.png ~ 10.png
 
   /* ============ 元素 ============ */
   const $ = id => document.getElementById(id);
   const giftEl = document.getElementById('gift');
+  const giftBox = document.getElementById('giftBox');
+  const sparkBox = document.getElementById('giftSparkles');
   const stage = $('stage'), baobaoWrap = $('baobaoWrap'), hint = $('hint'),
         dialog = $('dialog'), textEl = $('text'), arrow = $('arrow'),
         progress = $('progress'), muteBtn = $('mute'), loading = $('loading');
@@ -248,6 +300,7 @@
     muteBtn.textContent = muted ? '🔇' : '🔊';
   });
   /* ---- 点击音效（WebAudio 合成，无需素材）---- */
+  const SFX_GAIN = 2.5;   // 点击音效音量倍数（1 = 原来的大小）
   let ac = null;
   function tone(freq, start, dur, vol, wave, glideTo){
     const t = ac.currentTime + start;
@@ -256,7 +309,7 @@
     o.frequency.setValueAtTime(freq, t);
     if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur * 0.6);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(vol * SFX_GAIN, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.03);
@@ -314,16 +367,32 @@
   }
 
   let giftTimer = 0;
+  function makeSparkles(){                   // 随机生成一批闪闪的小星星
+    sparkBox.innerHTML = '';
+    for (let i = 0; i < 16; i++){
+      const el = document.createElement('i');
+      const size = 1.1 + Math.random() * 2.4;
+      el.style.cssText =
+        `left:${(-25 + Math.random() * 150).toFixed(1)}%;top:${(-12 + Math.random() * 124).toFixed(1)}%;` +
+        `width:${size.toFixed(2)}cqw;height:${size.toFixed(2)}cqw;` +
+        `animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(1.3 + Math.random() * 1.6).toFixed(2)}s;`;
+      if (Math.random() < 0.4) el.className = 'gold';
+      sparkBox.appendChild(el);
+    }
+  }
   function setGift(n){                       // n = 第几句(1开始)，0 = 隐藏
     clearTimeout(giftTimer);
-    giftEl.classList.remove('show');
-    if (n < GIFT_FROM || n > GIFT_TO) return;
+    const want = n >= GIFT_FROM && n <= GIFT_TO;
+    stage.classList.toggle('gifting', want); // 背景换成 liwu_beijingtu.png
+    giftBox.classList.remove('show');
+    if (!want) return;
     giftTimer = setTimeout(() => {           // 先淡出旧图，再换图弹出
       giftEl.src = `${n}.png`;
-      giftEl.classList.add('show');
+      makeSparkles();
+      giftBox.classList.add('show');
     }, 200);
   }
-  giftEl.onerror = () => giftEl.classList.remove('show');
+  giftEl.onerror = () => giftBox.classList.remove('show');
 
   function showLine(i){
     idx = i;
@@ -417,7 +486,7 @@
     im.src = src;
   });
   for (let n = GIFT_FROM; n <= GIFT_TO; n++) { const im = new Image(); im.src = `${n}.png`; }
-  Promise.all([loadImg('beijingtu.png'), loadImg('baobao.png'), loadImg('duihuakuang.png')])
+  Promise.all([loadImg('beijingtu.png'), loadImg('baobao.png'), loadImg('duihuakuang.png'), loadImg('liwu_beijingtu.png')])
     .then(() => {
       loading.classList.add('done');
       setTimeout(() => hint.classList.add('show'), 700);
