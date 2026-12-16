@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>给呱呱</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>给呱呱🎄</title>
   <style>
     * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
+      user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -16,712 +17,733 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #1a120d;
-      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-      user-select: none;
-    }
-
-    /* 主舞台：横屏全屏背景 */
-    .scene {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      background-image: url('./fangwu_beijing.png');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    /* 顶部/中部礼物舞台 */
-    .stage {
-      position: relative;
-      flex: 1;
-      width: 100%;
+      background: #0d1117;
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 16px 4px;
-      min-height: 0;
-    }
-
-    /* 进度胶囊：横屏放右上角，不占网格高度 */
-    .progress-badge {
-      position: absolute;
-      top: 10px;
-      right: 16px;
-      z-index: 5;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(255, 249, 240, 0.88);
-      color: #6b4a32;
-      font-size: clamp(11px, 1.8vw, 13px);
-      font-weight: 600;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none;
-    }
-
-    .progress-badge.show {
-      opacity: 1;
-    }
-
-    /* 7个礼物：上4下3错落排布 */
-    .gift-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-content: center;
-      gap: clamp(6px, 1.6vh, 14px) clamp(8px, 2.2vw, 22px);
-      width: min(94vw, 900px);
-      max-height: 100%;
-      transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
-    }
-
-    .gift-grid.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.9);
-    }
-
-    .gift-grid.dim {
-      opacity: 0.22;
-      filter: blur(1px);
-      pointer-events: none;
-      transform: scale(0.96);
-    }
-
-    /* 单个礼物 */
-    .gift-card {
-      --rot: 0deg;
-      --dy: 0px;
-      position: relative;
-      width: clamp(74px, 21vh, 122px);
-      height: clamp(62px, 19vh, 108px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transform: translateY(var(--dy)) rotate(var(--rot));
-      animation: floaty 2.8s ease-in-out infinite;
-      transition: filter 0.2s;
-    }
-
-    /* 上4下3的错落角度与高度 */
-    .gift-card:nth-child(1) { --rot: -3deg; --dy: 2px; animation-delay: 0s; }
-    .gift-card:nth-child(2) { --rot: 2deg;  --dy: -4px; animation-delay: 0.35s; }
-    .gift-card:nth-child(3) { --rot: -1.5deg; --dy: 3px; animation-delay: 0.7s; }
-    .gift-card:nth-child(4) { --rot: 3deg;  --dy: -2px; animation-delay: 1.05s; }
-    .gift-card:nth-child(5) { --rot: 2deg;  --dy: 1px; animation-delay: 0.2s; }
-    .gift-card:nth-child(6) { --rot: -2.5deg; --dy: -3px; animation-delay: 0.55s; }
-    .gift-card:nth-child(7) { --rot: 1.5deg; --dy: 2px; animation-delay: 0.9s; }
-
-    @keyframes floaty {
-      0%, 100% {
-        transform: translateY(var(--dy)) rotate(var(--rot));
-      }
-      50% {
-        transform: translateY(calc(var(--dy) - 4px)) rotate(var(--rot));
-      }
-    }
-
-    .gift-card:active {
-      filter: brightness(1.08);
-    }
-
-    /* 礼物后面的柔光底晕 */
-    .gift-glow {
-      position: absolute;
-      inset: 6% 4%;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 243, 214, 0.72) 0%, rgba(255, 220, 170, 0.18) 55%, transparent 75%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* 真实图片模式 */
-    .gift-card.has-img .gift-glow {
-      inset: 2% 0%;
-      background: radial-gradient(circle, rgba(255, 245, 225, 0.45) 0%, transparent 70%);
-    }
-
-    .gift-img {
-      position: relative;
-      z-index: 1;
-      max-width: 88%;
-      max-height: 78%;
-      object-fit: contain;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
-      pointer-events: none;
-    }
-
-    /* 没传真实图片时的占位礼盒 */
-    .gift-fallback {
-      position: relative;
-      z-index: 1;
-      width: 72%;
-      height: 72%;
-      border-radius: 16px;
-      background: linear-gradient(145deg, #fff7ea, #ffe3c2);
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .gift-icon {
-      font-size: clamp(24px, 7vh, 40px);
-      line-height: 1;
-    }
-
-    /* 小标签 */
-    .gift-label {
-      position: absolute;
-      bottom: -2px;
-      z-index: 2;
-      padding: 1px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.78);
-      color: #6b4a32;
-      font-size: clamp(10px, 1.6vw, 12px);
-      font-weight: 600;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    .gift-card.has-img .gift-label {
-      background: rgba(255, 255, 255, 0.62);
-    }
-
-    /* 已拆标记 */
-    .opened-badge {
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      z-index: 3;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #e88f9c;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    }
-
-    .gift-card.opened {
-      opacity: 0.88;
-    }
-
-    /* 底部横版对话框 */
-    .dialog-box {
-      position: relative;
-      width: min(88vw, 760px);
-      height: clamp(86px, 24vh, 128px);
-      margin-bottom: clamp(8px, 2vh, 16px);
-      padding: 12px 34px 16px;
-      background-image: url('./duihuakuang.png');
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
-      background-position: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      z-index: 4;
-    }
-
-    .dialog-text {
-      font-size: clamp(13px, 2.1vw, 18px);
-      line-height: 1.45;
-      color: #4a3525;
-      text-align: center;
-      font-weight: 500;
-      word-break: break-word;
-      white-space: pre-wrap;
-      padding: 0 6px;
-      max-height: 100%;
-      overflow: hidden;
-    }
-
-    .continue-tip {
-      position: absolute;
-      right: 22px;
-      bottom: 7px;
-      font-size: clamp(10px, 1.5vw, 12px);
-      color: #7a5c43;
-      opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none;
-    }
-
-    .continue-tip.show {
-      opacity: 0.85;
-      animation: bounce 1.1s infinite;
-    }
-
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
-    }
-
-    /* 开场唤醒遮罩 */
-    .start-mask {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.26);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 20;
-      transition: opacity 0.35s;
-    }
-
-    .start-mask.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .start-card {
-      padding: 14px 28px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
-      color: #5a3e2b;
-      font-size: clamp(14px, 2.2vw, 17px);
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      animation: pulse 1.6s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
     }
 
     /* 竖屏提示 */
-    .rotate-hint {
+    #rotate-tip {
+      display: none;
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: rgba(26, 18, 13, 0.94);
-      color: #fff7ea;
-      display: none;
+      z-index: 9999;
+      background: #121826;
+      color: #fff;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      font-size: 20px;
+      gap: 12px;
       text-align: center;
       padding: 24px;
     }
 
-    .rotate-icon {
-      font-size: 48px;
-      animation: rotatePhone 2s ease-in-out infinite;
-    }
-
-    @keyframes rotatePhone {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(90deg); }
-    }
-
-    .rotate-title {
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    .rotate-sub {
-      font-size: 13px;
-      opacity: 0.75;
-    }
-
-    .rotate-skip {
-      margin-top: 8px;
-      padding: 8px 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
     @media (orientation: portrait) {
-      .rotate-hint:not(.dismissed) {
+      #rotate-tip {
         display: flex;
       }
+    }
+
+    /* 舞台：保持背景图原始比例 */
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background-image: url("./fangwu_beijing.png");
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      overflow: hidden;
+    }
+
+    /* 开始遮罩（解锁浏览器音频自动播放限制） */
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 500;
+      background: rgba(10, 16, 28, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      gap: 18px;
+      backdrop-filter: blur(3px);
+    }
+
+    #start-screen h1 {
+      font-size: clamp(20px, 3.2vw, 38px);
+      letter-spacing: 2px;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.6);
+    }
+
+    #start-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 36px;
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: bold;
+      color: #7a1c1c;
+      background: linear-gradient(135deg, #fff2cc, #ffd580);
+      box-shadow: 0 8px 24px rgba(255, 213, 128, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    #start-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 七个礼物容器 */
+    #gifts-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      transition: opacity 0.3s ease;
+    }
+
+    .gift-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(52px, 8.5vmin, 96px);
+      height: clamp(52px, 8.5vmin, 96px);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      animation: giftFloat 2.4s ease-in-out infinite;
+    }
+
+    .gift-item:hover {
+      transform: translate(-50%, -54%) scale(1.12);
+    }
+
+    .gift-item:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    .gift-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #e63946, #b71c1c);
+      border: 3px solid #ffe082;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45), inset 0 0 10px rgba(255,255,255,0.2);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 3.2vmin, 34px);
+      color: #fff8e1;
+      font-weight: bold;
+    }
+
+    /* 礼物丝带十字 */
+    .gift-box::before,
+    .gift-box::after {
+      content: "";
+      position: absolute;
+      background: #ffd54f;
+    }
+    .gift-box::before {
+      width: 18%;
+      height: 100%;
+      left: 41%;
+      top: 0;
+    }
+    .gift-box::after {
+      height: 18%;
+      width: 100%;
+      top: 41%;
+      left: 0;
+    }
+
+    .gift-num {
+      position: relative;
+      z-index: 2;
+      background: rgba(0,0,0,0.45);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: clamp(12px, 1.8vmin, 18px);
+    }
+
+    .gift-name {
+      position: absolute;
+      bottom: -24px;
+      white-space: nowrap;
+      font-size: clamp(11px, 1.5vmin, 15px);
+      color: #fff;
+      text-shadow: 0 2px 6px #000;
+      background: rgba(0,0,0,0.45);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .gift-item.opened .gift-box {
+      filter: brightness(0.75) saturate(0.6);
+      border-color: #aaa;
+    }
+
+    .gift-item.opened::after {
+      content: "✓";
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #4caf50;
+      color: #fff;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      z-index: 5;
+    }
+
+    @keyframes giftFloat {
+      0%, 100% { margin-top: 0; }
+      50% { margin-top: -6px; }
+    }
+
+    /* 对话框层 */
+    #dialog-layer {
+      position: absolute;
+      left: 50%;
+      bottom: 2.5%;
+      transform: translateX(-50%);
+      width: 78%;
+      height: 27%;
+      min-height: 120px;
+      z-index: 100;
+      display: none;
+      pointer-events: none;
+    }
+
+    #dialog-box {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background-image: url("./duihuakuang.png");
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 如果对话框PNG自带边距，可调这里的 padding */
+    #dialog-text-wrap {
+      width: 88%;
+      height: 78%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0 2%;
+      overflow: hidden;
+    }
+
+    #dialog-text {
+      color: #3b2314;
+      font-size: clamp(15px, 2.2vmin, 24px);
+      line-height: 1.55;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      word-break: break-word;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    /* 打字光标 */
+    #cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #3b2314;
+      margin-left: 3px;
+      vertical-align: -0.12em;
+      animation: blink 0.7s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* 继续点击提示 */
+    #next-tip {
+      position: absolute;
+      right: 5%;
+      bottom: 6%;
+      font-size: clamp(12px, 1.8vmin, 18px);
+      color: #7a3e18;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    #next-tip.show {
+      opacity: 0.9;
+      animation: bounceTip 1s ease-in-out infinite;
+    }
+
+    @keyframes bounceTip {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* 顶部小提示 */
+    #top-hint {
+      position: absolute;
+      top: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      color: #fff;
+      font-size: clamp(13px, 1.8vmin, 19px);
+      background: rgba(0,0,0,0.42);
+      padding: 6px 16px;
+      border-radius: 999px;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
     }
   </style>
 </head>
 <body>
-  <div class="scene" id="scene">
-    <!-- 竖屏提示 -->
-    <div class="rotate-hint" id="rotateHint">
-      <div class="rotate-icon">📱</div>
-      <div class="rotate-title">把手机横过来玩吧～</div>
-      <div class="rotate-sub">横屏才是呱呱的小屋完整样子哦</div>
-      <button class="rotate-skip" id="rotateSkip">先竖屏看看</button>
+
+  <!-- 竖屏提醒 -->
+  <div id="rotate-tip">
+    <div style="font-size: 44px;">📱↔️</div>
+    <div>请把手机横过来看呱呱的礼物哦～</div>
+  </div>
+
+  <!-- 主舞台 -->
+  <div id="stage">
+    <!-- 开始界面 -->
+    <div id="start-screen">
+      <h1>🎄 给呱呱的圣诞礼物 🎁</h1>
+      <div style="font-size: clamp(13px, 1.8vmin, 18px); opacity: 0.9;">
+        房子里藏了 7 份礼物，点开看看吧～
+      </div>
+      <button id="start-btn">点我拆开礼物 ✨</button>
     </div>
 
-    <!-- 开场唤醒遮罩 -->
-    <div class="start-mask" id="startMask">
-      <div class="start-card">轻触屏幕，打开呱呱的礼物 🎁</div>
-    </div>
+    <!-- 顶部提示 -->
+    <div id="top-hint">点击房间里的礼物盒，看看是什么吧～</div>
 
-    <!-- 礼物舞台 -->
-    <div class="stage">
-      <div class="progress-badge" id="progressBadge">已拆礼物 0 / 7</div>
-      <div class="gift-grid hidden" id="giftGrid"></div>
-    </div>
+    <!-- 7个礼物互动层 -->
+    <div id="gifts-layer"></div>
 
-    <!-- 横版对话框 -->
-    <div class="dialog-box">
-      <div class="dialog-text" id="dialogText"></div>
-      <div class="continue-tip" id="continueTip">点击屏幕继续 ▼</div>
+    <!-- 对话框 -->
+    <div id="dialog-layer">
+      <div id="dialog-box">
+        <div id="dialog-text-wrap">
+          <div id="dialog-text"><span id="typing-span"></span><span id="cursor"></span></div>
+        </div>
+        <div id="next-tip">点击屏幕继续 ▸</div>
+      </div>
     </div>
   </div>
 
-  <!-- 循环背景音乐 -->
-  <audio id="bgm" src="./CAT.mp3" loop preload="auto"></audio>
-  <!-- 当前轮配音 -->
-  <audio id="voiceAudio" preload="auto"></audio>
-
   <script>
-    // =====================================================
-    // 1. 台词 & 礼物配置区（之后你只需要改这里）
-    // =====================================================
+    /* =========================================================
+       1. 基础配置区（哥哥帮你写好占位符，之后直接改这里就行）
+       ========================================================= */
+    const CONFIG = {
+      bgmFile: "CAT.mp3",
+      bgmVolume: 0.16,          // CAT背景音乐音量调小一点
+      clickVolume: 0.35,        // 点击音效音量
+      typingInterval: 100,      // 100ms/字 = 10字/秒
 
-    const INTRO_DIALOGUES = [
-      {
-        text: "【开场占位1】呱呱，圣诞快乐呀！因为手不太方便写信，所以我做了一份小小的网页礼物送给你～",
-        voice: ""
-      },
-      {
-        text: "【开场占位2】这里有 7 份礼物，点开每一个，都能看到我想对你说的话。",
-        voice: ""
+      // 开场对话（进页面第一段）
+      introDialog: [
+        {
+          text: "【占位符·开场1】呱呱圣诞快乐呀！因为我腱鞘炎没法写字，所以给你做了这个小房间～",
+          voice: "voice_intro_1.mp3" // 之后把你的配音按这个名字放进来即可
+        },
+        {
+          text: "【占位符·开场2】我准备了七个礼物，都藏在房间里啦，你点哪个我就给你介绍哪个！",
+          voice: "voice_intro_2.mp3"
+        }
+      ],
+
+      // 七个礼物配置：x/y 是相对背景图的百分比位置，可以随意微调
+      // dialog 里每句话都可以配一个语音占位文件名
+      gifts: [
+        {
+          id: 1,
+          name: "礼物一",
+          x: 13, y: 56,
+          dialog: [
+            { text: "【占位符·礼物1-第1句】第一个礼物是……（这里一会替换成你的话）", voice: "voice_1_1.mp3" },
+            { text: "【占位符·礼物1-第2句】希望呱呱喜欢！", voice: "voice_1_2.mp3" }
+          ]
+        },
+        {
+          id: 2,
+          name: "礼物二",
+          x: 25, y: 40,
+          dialog: [
+            { text: "【占位符·礼物2-第1句】第二个礼物登场～", voice: "voice_2_1.mp3" },
+            { text: "【占位符·礼物2-第2句】这个是专门给呱呱挑的！", voice: "voice_2_2.mp3" }
+          ]
+        },
+        {
+          id: 3,
+          name: "礼物三",
+          x: 38, y: 55,
+          dialog: [
+            { text: "【占位符·礼物3-第1句】第三个礼物在这里！", voice: "voice_3_1.mp3" }
+          ]
+        },
+        {
+          id: 4,
+          name: "礼物四",
+          x: 50, y: 34,
+          dialog: [
+            { text: "【占位符·礼物4-第1句】第四个礼物是隐藏款哦～", voice: "voice_4_1.mp3" }
+          ]
+        },
+        {
+          id: 5,
+          name: "礼物五",
+          x: 63, y: 53,
+          dialog: [
+            { text: "【占位符·礼物5-第1句】第五个礼物来啦！", voice: "voice_5_1.mp3" }
+          ]
+        },
+        {
+          id: 6,
+          name: "礼物六",
+          x: 76, y: 39,
+          dialog: [
+            { text: "【占位符·礼物6-第1句】第六个礼物，呱呱快拆！", voice: "voice_6_1.mp3" }
+          ]
+        },
+        {
+          id: 7,
+          name: "礼物七",
+          x: 88, y: 56,
+          dialog: [
+            { text: "【占位符·礼物7-第1句】最后一个礼物啦，压轴登场！", voice: "voice_7_1.mp3" }
+          ]
+        }
+      ],
+
+      // 七个全部看完后的结尾对话
+      endingDialog: [
+        {
+          text: "【占位符·结尾】七个礼物都介绍完啦！呱呱要天天开心，手手也要好好休息哦～",
+          voice: "voice_ending.mp3"
+        }
+      ]
+    };
+
+    /* =========================================================
+       2. 舞台宽高比自适应（读取 fangwu_beijing.png 原始尺寸）
+       ========================================================= */
+    const stage = document.getElementById("stage");
+    const bgImg = new Image();
+    bgImg.src = "./fangwu_beijing.png";
+    bgImg.onload = () => {
+      const ratio = bgImg.naturalWidth / bgImg.naturalHeight;
+      resizeStage(ratio);
+      console.log(`背景图尺寸: ${bgImg.naturalWidth} x ${bgImg.naturalHeight}, 比例=${ratio.toFixed(3)}`);
+    };
+    bgImg.onerror = () => resizeStage(16 / 9); // 兜底16:9
+
+    function resizeStage(ratio) {
+      const winW = window.innerWidth;
+      const winH = window.innerHeight;
+      let w = winW;
+      let h = w / ratio;
+      if (h > winH) {
+        h = winH;
+        w = h * ratio;
       }
-    ];
+      stage.style.width = `${w}px`;
+      stage.style.height = `${h}px`;
+    }
 
-    // image 填真实图片文件名，比如 "gift1.png"；
-    // 没填或者文件还没传时，会自动显示 icon 占位礼盒
-    const GIFTS = [
-      { name: "礼物1", icon: "🎁", image: "", desc: "【礼物1介绍占位】这里写第一件礼物的介绍～", voice: "" },
-      { name: "礼物2", icon: "🧸", image: "", desc: "【礼物2介绍占位】这里写第二件礼物的介绍～", voice: "" },
-      { name: "礼物3", icon: "🍬", image: "", desc: "【礼物3介绍占位】这里写第三件礼物的介绍～", voice: "" },
-      { name: "礼物4", icon: "🌟", image: "", desc: "【礼物4介绍占位】这里写第四件礼物的介绍～", voice: "" },
-      { name: "礼物5", icon: "🎀", image: "", desc: "【礼物5介绍占位】这里写第五件礼物的介绍～", voice: "" },
-      { name: "礼物6", icon: "🍪", image: "", desc: "【礼物6介绍占位】这里写第六件礼物的介绍～", voice: "" },
-      { name: "礼物7", icon: "💌", image: "", desc: "【礼物7介绍占位】这里写第七件礼物的介绍～", voice: "" }
-    ];
-
-    const ENDING_DIALOGUES = [
-      {
-        text: "【结尾占位1】七份礼物都拆完啦～希望呱呱会喜欢！",
-        voice: ""
-      },
-      {
-        text: "【结尾占位2】圣诞快乐，以后也要一直开开心心的哦 🎄",
-        voice: ""
+    window.addEventListener("resize", () => {
+      if (bgImg.naturalWidth) {
+        resizeStage(bgImg.naturalWidth / bgImg.naturalHeight);
       }
-    ];
+    });
 
-    // 打字速度：10字/秒
-    const TYPE_INTERVAL = 100;
+    // 顺便检查 duihuakuang.png 尺寸打印到控制台
+    const dlgImgCheck = new Image();
+    dlgImgCheck.src = "./duihuakuang.png";
+    dlgImgCheck.onload = () => {
+      console.log(`对话框图尺寸: ${dlgImgCheck.naturalWidth} x ${dlgImgCheck.naturalHeight}`);
+    };
 
-    // =====================================================
-    // 2. 元素与状态
-    // =====================================================
-    const scene = document.getElementById('scene');
-    const startMask = document.getElementById('startMask');
-    const dialogText = document.getElementById('dialogText');
-    const continueTip = document.getElementById('continueTip');
-    const giftGrid = document.getElementById('giftGrid');
-    const progressBadge = document.getElementById('progressBadge');
-    const bgm = document.getElementById('bgm');
-    const voiceAudio = document.getElementById('voiceAudio');
-    const rotateHint = document.getElementById('rotateHint');
-    const rotateSkip = document.getElementById('rotateSkip');
+    /* =========================================================
+       3. 音频系统：BGM + 语音占位 + 合成点击音效
+       ========================================================= */
+    const bgm = new Audio(`./${CONFIG.bgmFile}`);
+    bgm.loop = true;
+    bgm.volume = CONFIG.bgmVolume;
 
-    let phase = 'start'; // start | intro | giftGrid | giftDetail | ending | final
-    let introIndex = 0;
-    let endingIndex = 0;
-    let currentGiftIndex = -1;
-    let busy = false;
-    let awaitingAdvance = false;
-    let typingTimer = null;
-    const openedGifts = new Set();
-
-    // =====================================================
-    // 3. 轻点击音效
-    // =====================================================
+    // 用 Web Audio 合成清脆点击音效（无需额外文件）
     let audioCtx = null;
-    function playClickSound() {
+    function playClickSound(type = "click") {
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
 
-        const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(720, now);
-        osc.frequency.exponentialRampToValueAtTime(980, now + 0.05);
-
-        gain.gain.setValueAtTime(0.055, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      } catch (e) {}
-    }
 
-    // =====================================================
-    // 4. 打字机 + 单轮播放
-    // =====================================================
-    function typeText(text, onDone) {
-      dialogText.textContent = '';
-      const chars = Array.from(text);
-      let i = 0;
-
-      clearInterval(typingTimer);
-      typingTimer = setInterval(() => {
-        if (i < chars.length) {
-          dialogText.textContent += chars[i];
-          i++;
+        if (type === "gift") {
+          // 拆礼物双音叮咚
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(990, audioCtx.currentTime + 0.09);
+          gain.gain.setValueAtTime(CONFIG.clickVolume, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.16);
         } else {
-          clearInterval(typingTimer);
-          onDone && onDone();
+          // 普通轻点
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + 0.06);
+          gain.gain.setValueAtTime(CONFIG.clickVolume * 0.6, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.07);
         }
-      }, TYPE_INTERVAL);
-    }
-
-    function playLine(line) {
-      busy = true;
-      awaitingAdvance = false;
-      continueTip.classList.remove('show');
-
-      let typingDone = false;
-      let voiceDone = !line.voice;
-
-      const finishCheck = () => {
-        if (typingDone && voiceDone) {
-          busy = false;
-          awaitingAdvance = true;
-          continueTip.classList.add('show');
-        }
-      };
-
-      typeText(line.text, () => {
-        typingDone = true;
-        finishCheck();
-      });
-
-      voiceAudio.onended = null;
-      voiceAudio.onerror = null;
-
-      if (line.voice) {
-        voiceAudio.src = line.voice;
-        voiceAudio.currentTime = 0;
-
-        voiceAudio.onended = () => {
-          voiceDone = true;
-          finishCheck();
-        };
-
-        voiceAudio.onerror = () => {
-          voiceDone = true;
-          finishCheck();
-        };
-
-        voiceAudio.play().catch(() => {
-          voiceDone = true;
-          finishCheck();
-        });
-      } else {
-        voiceAudio.pause();
-        voiceAudio.removeAttribute('src');
+      } catch (e) {
+        // 忽略音频上下文异常
       }
     }
 
-    // =====================================================
-    // 5. 渲染礼物
-    // =====================================================
+    /* =========================================================
+       4. 游戏状态 & 对话/打字机逻辑
+       ========================================================= */
+    const giftsLayer = document.getElementById("gifts-layer");
+    const dialogLayer = document.getElementById("dialog-layer");
+    const typingSpan = document.getElementById("typing-span");
+    const nextTip = document.getElementById("next-tip");
+    const topHint = document.getElementById("top-hint");
+    const startScreen = document.getElementById("start-screen");
+
+    let mode = "start"; // start | room | dialog
+    let openedGifts = new Set();
+    let currentQueue = [];
+    let currentIndex = 0;
+
+    let isTyping = false;
+    let isVoiceDone = true;
+    let canAdvance = false;
+    let typingTimer = null;
+    let currentVoiceAudio = null;
+
+    // 初始化7个礼物DOM
     function renderGifts() {
-      giftGrid.innerHTML = '';
-
-      GIFTS.forEach((gift, idx) => {
-        const card = document.createElement('div');
-        const hasImg = Boolean(gift.image);
-        card.className = 'gift-card' +
-          (openedGifts.has(idx) ? ' opened' : '') +
-          (hasImg ? ' has-img' : '');
-
-        card.innerHTML = `
-          <div class="gift-glow"></div>
-          <img class="gift-img" src="${gift.image}" alt="${gift.name}" style="${hasImg ? '' : 'display:none;'}" />
-          <div class="gift-fallback" style="${hasImg ? 'display:none;' : ''}">
-            <span class="gift-icon">${gift.icon}</span>
-          </div>
-          <div class="gift-label">${gift.name}</div>
-          ${openedGifts.has(idx) ? '<span class="opened-badge">✓</span>' : ''}
+      giftsLayer.innerHTML = "";
+      CONFIG.gifts.forEach((g) => {
+        const el = document.createElement("div");
+        el.className = "gift-item";
+        el.style.left = `${g.x}%`;
+        el.style.top = `${g.y}%`;
+        el.dataset.id = g.id;
+        el.innerHTML = `
+          <div class="gift-box"><span class="gift-num">${g.id}</span></div>
+          <div class="gift-name">${g.name}</div>
         `;
-
-        // 图片加载失败时自动回退占位礼盒
-        if (hasImg) {
-          const img = card.querySelector('.gift-img');
-          img.addEventListener('error', () => {
-            card.classList.remove('has-img');
-            img.style.display = 'none';
-            const fallback = card.querySelector('.gift-fallback');
-            if (fallback) fallback.style.display = 'flex';
-          });
-        }
-
-        card.addEventListener('click', (e) => {
+        el.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (phase !== 'giftGrid' || busy) return;
-          openGift(idx);
+          if (mode !== "room") return;
+          openGift(g);
         });
-
-        giftGrid.appendChild(card);
-      });
-
-      progressBadge.textContent = `已拆礼物 ${openedGifts.size} / ${GIFTS.length}`;
-    }
-
-    // =====================================================
-    // 6. 流程控制
-    // =====================================================
-    function startIntro() {
-      phase = 'intro';
-      introIndex = 0;
-      playLine(INTRO_DIALOGUES[introIndex]);
-    }
-
-    function enterGiftGrid() {
-      phase = 'giftGrid';
-      busy = false;
-      awaitingAdvance = false;
-      continueTip.classList.remove('show');
-
-      renderGifts();
-      giftGrid.classList.remove('hidden', 'dim');
-      progressBadge.classList.add('show');
-      dialogText.textContent = '点开任意一个礼物盒看看吧～';
-    }
-
-    function openGift(idx) {
-      playClickSound();
-      currentGiftIndex = idx;
-      openedGifts.add(idx);
-      phase = 'giftDetail';
-
-      giftGrid.classList.add('dim');
-      renderGifts();
-      progressBadge.textContent = `已拆礼物 ${openedGifts.size} / ${GIFTS.length}`;
-
-      const gift = GIFTS[idx];
-      dialogText.textContent = '';
-      playLine({
-        text: gift.desc,
-        voice: gift.voice
+        giftsLayer.appendChild(el);
       });
     }
 
-    function closeGift() {
-      if (openedGifts.size >= GIFTS.length) {
-        giftGrid.classList.add('hidden');
-        giftGrid.classList.remove('dim');
-        progressBadge.classList.remove('show');
-        phase = 'ending';
-        endingIndex = 0;
-        playLine(ENDING_DIALOGUES[endingIndex]);
-      } else {
-        phase = 'giftGrid';
-        busy = false;
-        awaitingAdvance = false;
-        continueTip.classList.remove('show');
+    function openGift(gift) {
+      playClickSound("gift");
+      mode = "dialog";
+      openedGifts.add(gift.id);
 
-        renderGifts();
-        giftGrid.classList.remove('hidden', 'dim');
-        progressBadge.classList.add('show');
-        dialogText.textContent = '还有礼物没拆哦，继续点开看看吧～';
-      }
+      // 标记已拆
+      const dom = giftsLayer.querySelector(`.gift-item[data-id="${gift.id}"]`);
+      if (dom) dom.classList.add("opened");
+
+      giftsLayer.style.opacity = "0.35";
+      giftsLayer.style.pointerEvents = "none";
+      topHint.style.opacity = "0";
+
+      startDialogSequence(gift.dialog);
     }
 
-    function advanceIntro() {
-      if (introIndex < INTRO_DIALOGUES.length - 1) {
-        introIndex++;
-        playLine(INTRO_DIALOGUES[introIndex]);
-      } else {
-        enterGiftGrid();
-      }
+    function startDialogSequence(seq) {
+      currentQueue = seq;
+      currentIndex = 0;
+      dialogLayer.style.display = "block";
+      playStep(currentIndex);
     }
 
-    function advanceEnding() {
-      if (endingIndex < ENDING_DIALOGUES.length - 1) {
-        endingIndex++;
-        playLine(ENDING_DIALOGUES[endingIndex]);
-      } else {
-        phase = 'final';
-        awaitingAdvance = false;
-        continueTip.classList.remove('show');
-        dialogText.textContent = '🎄 圣诞快乐，呱呱！';
-      }
-    }
-
-    // =====================================================
-    // 7. 点击屏幕
-    // =====================================================
-    scene.addEventListener('click', () => {
-      if (phase === 'start') {
-        playClickSound();
-        startMask.classList.add('hide');
-
-        bgm.volume = 0.35;
-        bgm.play().catch(() => {});
-
-        startIntro();
+    function playStep(index) {
+      if (index >= currentQueue.length) {
+        finishDialogSequence();
         return;
       }
 
-      if (busy) return;
+      canAdvance = false;
+      isTyping = true;
+      isVoiceDone = false;
+      nextTip.classList.remove("show");
 
-      if (awaitingAdvance) {
-        playClickSound();
+      const step = currentQueue[index];
+      const fullText = step.text || "";
+      let charIdx = 0;
+      typingSpan.textContent = "";
 
-        if (phase === 'intro') {
-          advanceIntro();
-        } else if (phase === 'giftDetail') {
-          closeGift();
-        } else if (phase === 'ending') {
-          advanceEnding();
+      // 停止上一条语音
+      if (currentVoiceAudio) {
+        currentVoiceAudio.pause();
+        currentVoiceAudio = null;
+      }
+
+      // 启动语音（如果有占位/真实文件）
+      if (step.voice) {
+        currentVoiceAudio = new Audio(`./${step.voice}`);
+        currentVoiceAudio.volume = 1.0;
+
+        const markVoiceDone = () => {
+          isVoiceDone = true;
+          checkCanAdvance();
+        };
+
+        currentVoiceAudio.onended = markVoiceDone;
+        currentVoiceAudio.onerror = () => {
+          // 占位阶段语音文件还没传，404时给一点点缓冲直接放行，方便测试
+          setTimeout(markVoiceDone, 350);
+        };
+
+        currentVoiceAudio.play().catch(() => {
+          // 如果文件不存在或播放被拦截
+          setTimeout(markVoiceDone, 350);
+        });
+      } else {
+        // 没填 voice 时，打字完后再等一小下
+        isVoiceDone = false;
+        setTimeout(() => {
+          isVoiceDone = true;
+          checkCanAdvance();
+        }, 250);
+      }
+
+      // 打字机效果：10字/秒 = 100ms
+      clearInterval(typingTimer);
+      typingTimer = setInterval(() => {
+        if (charIdx < fullText.length) {
+          typingSpan.textContent += fullText.charAt(charIdx);
+          charIdx++;
+        } else {
+          clearInterval(typingTimer);
+          isTyping = false;
+          checkCanAdvance();
+        }
+      }, CONFIG.typingInterval);
+    }
+
+    function checkCanAdvance() {
+      if (!isTyping && isVoiceDone) {
+        canAdvance = true;
+        nextTip.classList.add("show");
+      }
+    }
+
+    function advanceDialog() {
+      if (mode !== "dialog" || !canAdvance) return;
+
+      playClickSound("click");
+      currentIndex++;
+      if (currentIndex < currentQueue.length) {
+        playStep(currentIndex);
+      } else {
+        finishDialogSequence();
+      }
+    }
+
+    function finishDialogSequence() {
+      if (currentVoiceAudio) {
+        currentVoiceAudio.pause();
+        currentVoiceAudio = null;
+      }
+      dialogLayer.style.display = "none";
+      nextTip.classList.remove("show");
+
+      // 如果7个礼物都拆完了，就播结尾
+      if (openedGifts.size === CONFIG.gifts.length && currentQueue !== CONFIG.endingDialog) {
+        startDialogSequence(CONFIG.endingDialog);
+        return;
+      }
+
+      // 如果刚播完结尾，回到房间自由查看
+      if (currentQueue === CONFIG.endingDialog) {
+        mode = "room";
+        giftsLayer.style.opacity = "1";
+        giftsLayer.style.pointerEvents = "auto";
+        topHint.style.opacity = "1";
+        topHint.textContent = "七个礼物都看完啦，随时可以再点点看～";
+        return;
+      }
+
+      // 回到房间模式
+      mode = "room";
+      giftsLayer.style.opacity = "1";
+      giftsLayer.style.pointerEvents = "auto";
+      topHint.style.opacity = "1";
+      const remain = CONFIG.gifts.length - openedGifts.size;
+      topHint.textContent = remain > 0
+        ? `还有 ${remain} 个礼物没拆哦，继续点礼物盒吧～`
+        : "七个礼物都拆完啦！";
+    }
+
+    // 点击屏幕任意处推进对话
+    stage.addEventListener("click", () => {
+      if (mode === "dialog") {
+        if (canAdvance) {
+          advanceDialog();
+        } else {
+          // 本轮还没播完时，给一个很轻的提示抖动/暗音
+          playClickSound("click");
+          nextTip.classList.remove("show");
         }
       }
     });
 
-    // 竖屏提示跳过
-    rotateSkip.addEventListener('click', (e) => {
-      e.stopPropagation();
-      rotateHint.classList.add('dismissed');
-    });
-
+    /* =========================================================
+       5. 启动流程
+       ========================================================= */
     renderGifts();
+
+    document.getElementById("start-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      startScreen.style.display = "none";
+      playClickSound("gift");
+
+      // 循环播放背景音乐 CAT.mp3
+      bgm.play().catch(() => {});
+
+      // 进入开场对话
+      mode = "dialog";
+      startDialogSequence(CONFIG.introDialog);
+    });
   </script>
 </body>
-      </html>
+  </html>
