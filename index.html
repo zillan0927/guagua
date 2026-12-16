@@ -192,7 +192,7 @@
 
   /* ===== 进度 & 声音按钮 ===== */
   #progress{
-    display:none;
+  display:none;
     position:absolute;left:3cqw;top:3cqh;
     font-size:1.8cqw;color:rgba(255,255,255,.85);
     text-shadow:0 1px 3px rgba(0,0,0,.5);
@@ -236,7 +236,7 @@
     <img id="gift" alt="">
     <div id="giftSparkles"></div>
   </div>
-  <div id="dialog"><img id="dlgImg" src="duihuakuang.png" alt=""></div>
+  <div id="dialog"><img id="dlgImg" src="dhk2.png" alt=""></div>
   <div id="text"></div>
   <div id="arrow">▼</div>
 
@@ -487,7 +487,7 @@
     im.src = src;
   });
   for (let n = GIFT_FROM; n <= GIFT_TO; n++) { const im = new Image(); im.src = `${n}.png`; }
-  Promise.all([loadImg('beijingtu.png'), loadImg('baobao.png'), loadImg('duihuakuang.png'), loadImg('liwu_beijingtu.png')])
+  Promise.all([loadImg('beijingtu.png'), loadImg('baobao.png'), loadImg('dhk2.png'), loadImg('liwu_beijingtu.png')])
     .then(() => {
       loading.classList.add('done');
       setTimeout(() => hint.classList.add('show'), 700);
