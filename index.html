@@ -133,6 +133,7 @@
 
   /* ===== 进度 & 声音按钮 ===== */
   #progress{
+    display:none;
     position:absolute;left:3cqw;top:3cqh;
     font-size:1.8cqw;color:rgba(255,255,255,.85);
     text-shadow:0 1px 3px rgba(0,0,0,.5);
@@ -230,7 +231,7 @@
     muteBtn.textContent = muted ? '🔇' : '🔊';
   });
   /* ---- 点击音效（WebAudio 合成，无需素材）---- */
-  const SFX_GAIN = 2;   // 音效总音量倍数
+  const SFX_GAIN = 4;   // 音效总音量倍数
   let ac = null;
   function tone(freq, start, dur, vol, wave, glideTo){
     const t = ac.currentTime + start;
