@@ -19,13 +19,10 @@
       overflow: hidden;
       background: #05080f;
       font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       position: relative;
     }
 
-    /* 空白区域模糊背景填充 */
+    /* 屏幕空白处的模糊背景填充（cover 是等比放大裁剪，不会拉伸变形） */
     body::before {
       content: "";
       position: fixed;
@@ -34,8 +31,8 @@
       background-position: center;
       background-size: cover;
       background-repeat: no-repeat;
-      filter: blur(28px) brightness(0.55);
-      transform: scale(1.12);
+      filter: blur(26px) brightness(0.58);
+      transform: scale(1.1);
       z-index: 0;
       pointer-events: none;
     }
@@ -63,17 +60,7 @@
       }
     }
 
-    /* 主舞台：严格使用 fangwu_beijing.png 原生尺寸，不缩放，多出的裁剪 */
-    #stage {
-      position: relative;
-      z-index: 1;
-      overflow: hidden;
-      flex-shrink: 0;
-      background-color: #000;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
-    }
-
-    /* 开始遮罩 */
+    /* 开始界面 */
     #start-screen {
       position: fixed;
       inset: 0;
@@ -112,7 +99,29 @@
       transform: scale(0.95);
     }
 
-    /* 七个礼物容器：默认隐藏，开场白说完后再浮现 */
+    /* 全屏容器 */
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* 舞台：严格按背景图原始像素比例，不拉伸；靠左对齐裁切多余 */
+    #stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: center center;
+      overflow: hidden;
+      background-image: url("./fangwu_beijing.png");
+      background-repeat: no-repeat;
+      background-position: left top;
+      background-size: 100% 100%; /* JS里会设置成精确原始像素 bgW bgH，这里仅作兜底 */
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 礼物层：默认隐藏，开场白说完才浮现 */
     #gifts-layer {
       position: absolute;
       inset: 0;
@@ -137,7 +146,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s ease, filter 0.2s ease;
+      transition: transform 0.2s ease;
       animation: giftFloat 2.4s ease-in-out infinite;
     }
 
@@ -160,7 +169,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
       color: #fff8e1;
       font-weight: bold;
     }
@@ -233,7 +241,7 @@
       50% { margin-top: -6px; }
     }
 
-    /* 对话框层：靠左对齐 + 底部对齐；原生尺寸由JS设置，多余部分被stage裁掉 */
+    /* 对话框层：严格靠左、靠底，原尺寸比例不拉伸，超出舞台自动裁掉 */
     #dialog-layer {
       position: absolute;
       left: 0;
@@ -253,10 +261,6 @@
 
     #dialog-text-wrap {
       position: absolute;
-      left: 4%;
-      top: 16%;
-      width: 78%;
-      height: 68%;
       display: flex;
       align-items: center;
       justify-content: flex-start;
@@ -264,20 +268,20 @@
     }
 
     #dialog-text {
-      color: #3b2314;
+      color: #4a1c2a;
       font-size: 20px;
       line-height: 1.5;
       font-weight: 600;
       letter-spacing: 0.5px;
       word-break: break-word;
-      text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.5);
     }
 
     #cursor {
       display: inline-block;
       width: 2px;
       height: 1em;
-      background: #3b2314;
+      background: #4a1c2a;
       margin-left: 3px;
       vertical-align: -0.12em;
       animation: blink 0.7s steps(1) infinite;
@@ -289,8 +293,6 @@
 
     #next-tip {
       position: absolute;
-      right: 6%;
-      bottom: 8%;
       font-size: 15px;
       color: #7a3e18;
       font-weight: bold;
@@ -333,13 +335,11 @@
 </head>
 <body>
 
-  <!-- 竖屏提醒 -->
   <div id="rotate-tip">
     <div style="font-size: 44px;">📱↔️</div>
     <div>请把手机横过来看呱呱的礼物哦～</div>
   </div>
 
-  <!-- 开始界面 -->
   <div id="start-screen">
     <h1>🎄 给呱呱的圣诞礼物 🎁</h1>
     <div style="font-size: 16px; opacity: 0.9;">
@@ -348,17 +348,18 @@
     <button id="start-btn">点我拆开礼物 ✨</button>
   </div>
 
-  <!-- 主舞台 -->
-  <div id="stage">
-    <div id="top-hint">点击房间里的礼物盒，看看是什么吧～</div>
-    <div id="gifts-layer"></div>
+  <div id="stage-wrap">
+    <div id="stage">
+      <div id="top-hint">点击房间里的礼物盒，看看是什么吧～</div>
+      <div id="gifts-layer"></div>
 
-    <div id="dialog-layer">
-      <div id="dialog-box">
-        <div id="dialog-text-wrap">
-          <div id="dialog-text"><span id="typing-span"></span><span id="cursor"></span></div>
+      <div id="dialog-layer">
+        <div id="dialog-box">
+          <div id="dialog-text-wrap">
+            <div id="dialog-text"><span id="typing-span"></span><span id="cursor"></span></div>
+          </div>
+          <div id="next-tip">点击屏幕继续 ▸</div>
         </div>
-        <div id="next-tip">点击屏幕继续 ▸</div>
       </div>
     </div>
   </div>
@@ -373,6 +374,14 @@
       clickVolume: 0.35,
       typingInterval: 100, // 10字/秒
 
+      // 对话框文字在可见对话框区域里的位置比例（后面可以按你的粉色条微调）
+      textBox: {
+        leftRatio: 0.06,
+        bottomRatio: 0.20,
+        widthRatio: 0.80,
+        heightRatio: 0.48
+      },
+
       introDialog: [
         {
           text: "【占位符·开场1】呱呱圣诞快乐呀！因为我腱鞘炎没法写字，所以给你做了这个小房间～",
@@ -386,59 +395,45 @@
 
       gifts: [
         {
-          id: 1,
-          name: "礼物一",
-          x: 13, y: 56,
+          id: 1, name: "礼物一", x: 16, y: 70,
           dialog: [
-            { text: "【占位符·礼物1-第1句】第一个礼物是……（这里一会替换成你的话）", voice: "voice_1_1.mp3" },
+            { text: "【占位符·礼物1-第1句】第一个礼物是……", voice: "voice_1_1.mp3" },
             { text: "【占位符·礼物1-第2句】希望呱呱喜欢！", voice: "voice_1_2.mp3" }
           ]
         },
         {
-          id: 2,
-          name: "礼物二",
-          x: 25, y: 40,
+          id: 2, name: "礼物二", x: 30, y: 68,
           dialog: [
             { text: "【占位符·礼物2-第1句】第二个礼物登场～", voice: "voice_2_1.mp3" },
             { text: "【占位符·礼物2-第2句】这个是专门给呱呱挑的！", voice: "voice_2_2.mp3" }
           ]
         },
         {
-          id: 3,
-          name: "礼物三",
-          x: 38, y: 55,
+          id: 3, name: "礼物三", x: 44, y: 72,
           dialog: [
             { text: "【占位符·礼物3-第1句】第三个礼物在这里！", voice: "voice_3_1.mp3" }
           ]
         },
         {
-          id: 4,
-          name: "礼物四",
-          x: 50, y: 34,
+          id: 4, name: "礼物四", x: 56, y: 70,
           dialog: [
             { text: "【占位符·礼物4-第1句】第四个礼物是隐藏款哦～", voice: "voice_4_1.mp3" }
           ]
         },
         {
-          id: 5,
-          name: "礼物五",
-          x: 63, y: 53,
+          id: 5, name: "礼物五", x: 69, y: 68,
           dialog: [
             { text: "【占位符·礼物5-第1句】第五个礼物来啦！", voice: "voice_5_1.mp3" }
           ]
         },
         {
-          id: 6,
-          name: "礼物六",
-          x: 76, y: 39,
+          id: 6, name: "礼物六", x: 80, y: 70,
           dialog: [
             { text: "【占位符·礼物6-第1句】第六个礼物，呱呱快拆！", voice: "voice_6_1.mp3" }
           ]
         },
         {
-          id: 7,
-          name: "礼物七",
-          x: 88, y: 56,
+          id: 7, name: "礼物七", x: 90, y: 68,
           dialog: [
             { text: "【占位符·礼物7-第1句】最后一个礼物啦，压轴登场！", voice: "voice_7_1.mp3" }
           ]
@@ -454,77 +449,85 @@
     };
 
     /* =========================================================
-       2. 读取两张 PNG 原始尺寸，1:1不缩放，对齐裁剪
+       2. 原始像素对齐 + 等比居中适配（不拉伸）
        ========================================================= */
     const stage = document.getElementById("stage");
     const dialogLayer = document.getElementById("dialog-layer");
     const dialogBox = document.getElementById("dialog-box");
     const dialogTextWrap = document.getElementById("dialog-text-wrap");
+    const nextTip = document.getElementById("next-tip");
 
-    let bgNatW = 1280;
-    let bgNatH = 720;
-    let dlgNatW = 0;
-    let dlgNatH = 0;
+    let bgW = 1280;
+    let bgH = 720;
+    let dlgW = 0;
+    let dlgH = 0;
 
-    function applyStageSize() {
-      stage.style.width = `${bgNatW}px`;
-      stage.style.height = `${bgNatH}px`;
-    }
+    function applyLayout() {
+      // 舞台严格按背景图原始尺寸比例，不拉伸
+      stage.style.width = `${bgW}px`;
+      stage.style.height = `${bgH}px`;
+      stage.style.backgroundSize = `${bgW}px ${bgH}px`;
 
-    function applyDialogSizeAndLayout() {
-      // 严格使用对话框PNG原始尺寸，不缩放
-      dialogLayer.style.width = `${dlgNatW}px`;
-      dialogLayer.style.height = `${dlgNatH}px`;
+      // 对话框按自己的原始像素比例，1:1 叠加，靠左靠底，多余被舞台裁剪
+      if (dlgW > 0 && dlgH > 0) {
+        dialogLayer.style.width = `${dlgW}px`;
+        dialogLayer.style.height = `${dlgH}px`;
+        dialogBox.style.backgroundImage = `url("./duihuakuang.png")`;
+        dialogBox.style.backgroundSize = `${dlgW}px ${dlgH}px`;
 
-      dialogBox.style.backgroundImage = `url("./duihuakuang.png")`;
-      dialogBox.style.backgroundSize = `${dlgNatW}px ${dlgNatH}px`;
+        // 舞台上真正看得到的重叠区域
+        const visibleW = Math.min(dlgW, bgW);
+        const visibleH = Math.min(dlgH, bgH);
 
-      // 因为对话框比背景大且靠左对齐，多余部分被stage裁掉
-      // 文字区域按舞台可见宽度来约束，避免跑到被裁掉的区域
-      const visibleW = Math.min(dlgNatW, bgNatW);
-      const visibleH = Math.min(dlgNatH, bgNatH);
+        dialogTextWrap.style.left = `${Math.round(visibleW * CONFIG.textBox.leftRatio)}px`;
+        dialogTextWrap.style.bottom = `${Math.round(visibleH * CONFIG.textBox.bottomRatio)}px`;
+        dialogTextWrap.style.width = `${Math.round(visibleW * CONFIG.textBox.widthRatio)}px`;
+        dialogTextWrap.style.height = `${Math.round(visibleH * CONFIG.textBox.heightRatio)}px`;
 
-      dialogTextWrap.style.left = `${Math.round(visibleW * 0.05)}px`;
-      dialogTextWrap.style.top = `${Math.round(visibleH * 0.16)}px`;
-      dialogTextWrap.style.width = `${Math.round(visibleW * 0.78)}px`;
-      dialogTextWrap.style.height = `${Math.round(visibleH * 0.66)}px`;
+        nextTip.style.left = `${Math.round(visibleW * 0.72)}px`;
+        nextTip.style.bottom = `${Math.round(visibleH * 0.06)}px`;
+      }
 
-      const nextTip = document.getElementById("next-tip");
-      nextTip.style.right = "auto";
-      nextTip.style.left = `${Math.round(visibleW * 0.72)}px`;
-      nextTip.style.bottom = `${Math.round(visibleH * 0.09)}px`;
+      // 整个舞台统一等比缩放到屏幕内并居中（背景和对话框同比例，绝不拉伸）
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const scale = Math.min(vw / bgW, vh / bgH);
+
+      stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
     }
 
     const bgImg = new Image();
     bgImg.src = "./fangwu_beijing.png";
     bgImg.onload = () => {
-      bgNatW = bgImg.naturalWidth;
-      bgNatH = bgImg.naturalHeight;
-      applyStageSize();
-      console.log(`背景图原始尺寸: ${bgNatW} x ${bgNatH}`);
+      bgW = bgImg.naturalWidth;
+      bgH = bgImg.naturalHeight;
+      applyLayout();
+      console.log(`房屋背景原始像素: ${bgW} x ${bgH}`);
     };
     bgImg.onerror = () => {
-      bgNatW = 1280;
-      bgNatH = 720;
-      applyStageSize();
+      bgW = 1280;
+      bgH = 720;
+      applyLayout();
     };
 
     const dlgImg = new Image();
     dlgImg.src = "./duihuakuang.png";
     dlgImg.onload = () => {
-      dlgNatW = dlgImg.naturalWidth;
-      dlgNatH = dlgImg.naturalHeight;
-      applyDialogSizeAndLayout();
-      console.log(`对话框图原始尺寸: ${dlgNatW} x ${dlgNatH}`);
+      dlgW = dlgImg.naturalWidth;
+      dlgH = dlgImg.naturalHeight;
+      applyLayout();
+      console.log(`对话框原始像素: ${dlgW} x ${dlgH}`);
     };
     dlgImg.onerror = () => {
-      dlgNatW = bgNatW;
-      dlgNatH = Math.round(bgNatH * 0.28);
-      applyDialogSizeAndLayout();
+      dlgW = bgW;
+      dlgH = Math.round(bgH * 0.3);
+      applyLayout();
     };
 
+    window.addEventListener("resize", applyLayout);
+
     /* =========================================================
-       3. 音频系统
+       3. 音频
        ========================================================= */
     const bgm = new Audio(`./${CONFIG.bgmFile}`);
     bgm.loop = true;
@@ -564,11 +567,10 @@
     }
 
     /* =========================================================
-       4. 对话与状态控制
+       4. 对话与礼物互动逻辑
        ========================================================= */
     const giftsLayer = document.getElementById("gifts-layer");
     const typingSpan = document.getElementById("typing-span");
-    const nextTip = document.getElementById("next-tip");
     const topHint = document.getElementById("top-hint");
     const startScreen = document.getElementById("start-screen");
 
@@ -664,13 +666,8 @@
         };
 
         currentVoiceAudio.onended = markVoiceDone;
-        currentVoiceAudio.onerror = () => {
-          setTimeout(markVoiceDone, 350);
-        };
-
-        currentVoiceAudio.play().catch(() => {
-          setTimeout(markVoiceDone, 350);
-        });
+        currentVoiceAudio.onerror = () => setTimeout(markVoiceDone, 350);
+        currentVoiceAudio.play().catch(() => setTimeout(markVoiceDone, 350));
       } else {
         setTimeout(() => {
           isVoiceDone = true;
@@ -718,7 +715,7 @@
       dialogLayer.style.display = "none";
       nextTip.classList.remove("show");
 
-      // 1. 开场白说完：进入房间，礼物浮现
+      // 开场白全部说完后，才让7个礼物浮现
       if (currentQueue === CONFIG.introDialog) {
         mode = "room";
         topHint.textContent = "点击房间里的礼物盒，看看是什么吧～";
@@ -726,7 +723,6 @@
         return;
       }
 
-      // 2. 结尾说完：回到房间
       if (currentQueue === CONFIG.endingDialog) {
         mode = "room";
         topHint.textContent = "七个礼物都看完啦，随时可以再点点看～";
@@ -734,7 +730,6 @@
         return;
       }
 
-      // 3. 单个礼物说完：如果7个全拆完就播结尾，否则回房间
       if (openedGifts.size === CONFIG.gifts.length) {
         startDialogSequence(CONFIG.endingDialog);
         return;
@@ -768,14 +763,12 @@
       e.stopPropagation();
       startScreen.style.display = "none";
       playClickSound("gift");
-
       bgm.play().catch(() => {});
 
-      // 一开始不显示礼物，先播开场白
       hideGifts();
       mode = "dialog";
       startDialogSequence(CONFIG.introDialog);
     });
   </script>
 </body>
-                          </html>
+</html>
