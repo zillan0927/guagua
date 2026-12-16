@@ -18,7 +18,7 @@
     --text-color: #4a2332;      /* 台词颜色 */
     --baobao-height: 80cqh;     /* 豹豹高度（开场，居中） */
     --baobao-talk-height: 37cqh;/* 豹豹高度（对话时，左下角） */
-    --baobao-talk-left: -6cqw; /* 豹豹离左边距离（对话时） */
+    --baobao-talk-left: -5cqw; /* 豹豹离左边距离（对话时） */
     --baobao-talk-bottom: 23cqh;/* 豹豹离底部距离（对话时） */
     --font: "ZCOOL KuaiLe","Yuanti SC","YouYuan","幼圆","HYYuanTiJ","PingFang SC","Microsoft YaHei",sans-serif;
   }
@@ -230,6 +230,7 @@
     muteBtn.textContent = muted ? '🔇' : '🔊';
   });
   /* ---- 点击音效（WebAudio 合成，无需素材）---- */
+  const SFX_GAIN = 2;   // 音效总音量倍数
   let ac = null;
   function tone(freq, start, dur, vol, wave, glideTo){
     const t = ac.currentTime + start;
@@ -238,7 +239,7 @@
     o.frequency.setValueAtTime(freq, t);
     if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur * 0.6);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(vol * SFX_GAIN, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.03);
